@@ -1,4 +1,5 @@
 """Generate the animated terminal + ASCII portrait GIF for the profile README.
+The portrait is converted from source/me_cutout.png (photo with background removed).
 
 Usage:  python3 make_portrait.py          (writes portrait.gif next to this file)
 Needs:  Pillow, numpy, and a monospace font (Menlo on macOS; falls back to DejaVu Sans Mono).
@@ -6,9 +7,10 @@ Needs:  Pillow, numpy, and a monospace font (Menlo on macOS; falls back to DejaV
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).with_name("portrait.gif")
+SRC = Path(__file__).with_name("source") / "me_cutout.png"
 
 # ---- layout -----------------------------------------------------------------
 W, H = 760, 840
@@ -35,60 +37,32 @@ CW = FONT.getlength("M")
 CH = FONT_SIZE + 1.5
 
 
-# ---- procedural developer portrait -> ASCII -----------------------------------
+# ---- photo -> ASCII ---------------------------------------------------------------
 def build_portrait():
-    """Draw a stylised bust (hair, glasses, hoodie, headphones) and map it to characters."""
-    S = 8  # supersample per cell
-    w, h = COLS * S, int(ROWS * S * CH / CW)  # keep cell aspect so the figure isn't squashed
-    img = Image.new("L", (w, h), 0)
-    d = ImageDraw.Draw(img)
-    cx = w // 2
-    u = h / 100.0  # unit = 1% of height
+    """Convert the background-removed photo (source/me_cutout.png, RGBA) to ASCII rows."""
+    import cv2
 
-    # shoulders / hoodie
-    d.ellipse([cx - 44 * u, 74 * u, cx + 44 * u, 140 * u], fill=95)
-    d.polygon([(cx - 14 * u, 74 * u), (cx, 94 * u), (cx + 14 * u, 74 * u)], fill=60)  # hood opening
-    d.line([(cx - 5 * u, 86 * u), (cx - 6 * u, 104 * u)], fill=190, width=int(.8 * u))  # drawstrings
-    d.line([(cx + 5 * u, 86 * u), (cx + 6 * u, 104 * u)], fill=190, width=int(.8 * u))
-    d.arc([cx - 30 * u, 78 * u, cx + 30 * u, 120 * u], 200, 340, fill=150, width=int(1 * u))
-    # neck
-    d.rectangle([cx - 7 * u, 62 * u, cx + 7 * u, 80 * u], fill=70)
-    # head
-    d.ellipse([cx - 17 * u, 22 * u, cx + 17 * u, 70 * u], fill=105)
-    d.ellipse([cx - 19.5 * u, 41 * u, cx - 15.5 * u, 53 * u], fill=90)  # ears
-    d.ellipse([cx + 15.5 * u, 41 * u, cx + 19.5 * u, 53 * u], fill=90)
-    # hair (dark mass with highlight strands)
-    d.pieslice([cx - 21 * u, 14 * u, cx + 21 * u, 58 * u], 180, 360, fill=235)
-    d.rectangle([cx - 21 * u, 36 * u, cx - 16 * u, 44 * u], fill=235)
-    d.rectangle([cx + 16 * u, 36 * u, cx + 21 * u, 44 * u], fill=235)
-    for k in range(-4, 5):
-        d.line([(cx + k * 3.5 * u, 19 * u), (cx + k * 4.2 * u, 33 * u)], fill=120, width=int(.9 * u))
-    d.polygon([(cx - 16 * u, 34 * u), (cx + 16 * u, 34 * u), (cx + 12 * u, 40 * u), (cx - 12 * u, 38 * u)], fill=225)
-    # glasses
-    for sx in (-1, 1):
-        x0 = cx + sx * 8.5 * u
-        d.rounded_rectangle([x0 - 6.5 * u, 45.5 * u, x0 + 6.5 * u, 56 * u], 2.5 * u, outline=255, width=int(2.1 * u))
-        d.ellipse([x0 - 1.4 * u, 49.5 * u, x0 + 1.4 * u, 52.5 * u], fill=0)  # eyes
-    d.line([(cx - 2.5 * u, 49 * u), (cx + 2.5 * u, 49 * u)], fill=255, width=int(1 * u))
-    # brows, nose, mouth
-    for sx in (-1, 1):
-        x0 = cx + sx * 8.5 * u
-        d.line([(x0 - 5 * u, 43 * u), (x0 + 5 * u, 42.5 * u)], fill=215, width=int(1.4 * u))
-    d.line([(cx, 52 * u), (cx - 1.5 * u, 59 * u), (cx + 1.5 * u, 59.5 * u)], fill=200, width=int(1 * u))
-    d.arc([cx - 6 * u, 60 * u, cx + 6 * u, 67 * u], 20, 160, fill=210, width=int(1.3 * u))
-    # headphones
-    d.arc([cx - 24 * u, 12 * u, cx + 24 * u, 66 * u], 190, 350, fill=240, width=int(2.2 * u))
-    for sx in (-1, 1):
-        d.rounded_rectangle([cx + sx * 22.5 * u - 3.2 * u, 38 * u, cx + sx * 22.5 * u + 3.2 * u, 55 * u],
-                            2 * u, fill=250)
-
-    img = img.filter(ImageFilter.GaussianBlur(S * 0.4))
-    a = np.asarray(img.resize((COLS, ROWS), Image.LANCZOS), dtype=float) / 255.0
-    # shading: light from upper-left + film grain so it reads as rendered, not flat
-    yy, xx = np.mgrid[0:ROWS, 0:COLS]
-    a = a * (0.82 + 0.18 * (1 - xx / COLS)) + np.random.default_rng(7).normal(0, 0.012, a.shape) * (a > 0.05)
-    a = np.clip(a, 0, 1) ** 0.85
-    idx = (a * (len(RAMP) - 1)).round().astype(int)
+    src = Image.open(SRC).convert("RGBA")
+    rgb = np.asarray(src.convert("RGB"))
+    alpha = np.asarray(src.split()[3], dtype=np.float32) / 255.0
+    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
+    # local contrast: lifts texture out of the very dark clothing so it survives the ramp
+    lab[..., 0] = cv2.createCLAHE(clipLimit=4.0, tileGridSize=(6, 6)).apply(lab[..., 0])
+    lum = lab[..., 0].astype(np.float32) / 255.0
+    alpha = cv2.erode((alpha > 0.5).astype(np.float32), np.ones((5, 5), np.uint8))  # trim halo
+    # equalise brightness *within the person* so dark clothing keeps texture, then blend with local contrast
+    inside = alpha > 0.5
+    ranks = np.zeros_like(lum)
+    ranks[inside] = np.argsort(np.argsort(lum[inside])) / max(inside.sum() - 1, 1)
+    lum = np.clip(0.55 * ranks + 0.45 * lum, 0, 1)
+    blur = cv2.GaussianBlur(lum, (0, 0), 9)
+    lum = np.clip(lum + 1.1 * (lum - blur), 0, 1)  # unsharp: keeps glasses, brows, jawline readable
+    lum = 0.15 + 0.85 * lum  # floor: anything inside the figure stays visible
+    size = (COLS, ROWS)
+    g = cv2.resize(lum * alpha, size, interpolation=cv2.INTER_AREA)
+    m = cv2.resize(alpha, size, interpolation=cv2.INTER_AREA)
+    idx = (np.clip(g, 0, 1) * (len(RAMP) - 1)).round().astype(int)
+    idx[m < 0.5] = 0
     return ["".join(RAMP[i] for i in row).rstrip() for row in idx]
 
 
