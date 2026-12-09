@@ -119,26 +119,26 @@ def frame(typed=None, lines=0, cursor=True, hot=True, whoami=0, scan=True):
 def build_frames():
     F = []  # (image, duration_ms)
     window_only = frame(typed=None, lines=0, scan=False)
-    F += [(window_only, 600)]
+    F += [(window_only, 300)]
     cmd = "./portrait.sh"
     for i in range(1, len(cmd) + 1):
-        F.append((frame(typed=cmd[:i], cursor=True), 70))
+        F.append((frame(typed=cmd[:i], cursor=True), 40))
     for blink in (True, False, True):
-        F.append((frame(typed=cmd, cursor=blink), 180))
-    F.append((frame(typed=cmd, cursor=False), 200))
+        F.append((frame(typed=cmd, cursor=blink), 100))
+    F.append((frame(typed=cmd, cursor=False), 100))
     n = len(PORTRAIT)
     step = 2
     for ln in range(step, n + step, step):
-        F.append((frame(typed=cmd, lines=min(ln, n), cursor=False), 55))
-    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False), 500))
+        F.append((frame(typed=cmd, lines=min(ln, n), cursor=False), 28))
+    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False), 250))
     for i in range(1, 7):  # type whoami
-        F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=i), 90))
-    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=7), 120))
+        F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=i), 50))
+    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=7), 70))
     # final held state: blinking cursor, loops after a long pause
-    F.append((frame(typed=cmd, lines=n, cursor=True, hot=False, whoami=7), 900))
-    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=7), 700))
-    F.append((frame(typed=cmd, lines=n, cursor=True, hot=False, whoami=7), 900))
-    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=7), 3000))
+    F.append((frame(typed=cmd, lines=n, cursor=True, hot=False, whoami=7), 600))
+    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=7), 450))
+    F.append((frame(typed=cmd, lines=n, cursor=True, hot=False, whoami=7), 600))
+    F.append((frame(typed=cmd, lines=n, cursor=False, hot=False, whoami=7), 2000))
     return F
 
 
