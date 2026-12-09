@@ -32,19 +32,17 @@ def spaced(d, xy, text, f, fill, tracking, anchor="l"):
 
 
 def banner():
-    W, H = 760, 190
-    im = Image.new("RGB", (W * SC, H * SC), (6, 8, 12))
+    W, H, GAP = 520, 124, 26  # GAP = transparent space above, separates it from the terminal window
+    im = Image.new("RGBA", (W * SC, (H + GAP) * SC), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([14 * SC, 0, (W - 15) * SC, (H - 14) * SC], 12 * SC, fill=BG, outline=BORDER, width=SC)
-    d.rectangle([15 * SC, 0, (W - 16) * SC, 20 * SC], fill=BG)  # square off the top edge, joins the GIF window
-    d.line([(14 * SC, 0), (14 * SC, 20 * SC)], fill=BORDER, width=SC)
-    d.line([((W - 15) * SC, 0), ((W - 15) * SC, 20 * SC)], fill=BORDER, width=SC)
+    d.rounded_rectangle([SC, (GAP + 1) * SC, (W - 2) * SC, (GAP + H - 2) * SC], 12 * SC, fill=BG + (255,),
+                        outline=BORDER + (255,), width=SC)  # closed on all four sides
     cx = W * SC / 2
-    spaced(d, (cx, 30 * SC), "KANAV BANSAL", font(AVENIR, 52, 0), WHITE, 9, "m")
-    spaced(d, (cx, 108 * SC), "BACKEND ENGINEER   /   GENERATIVE AI", font(MENLO, 15, 1), ACCENT, 3.5, "m")
-    d.line([(cx - 36 * SC, 138 * SC), (cx + 36 * SC, 138 * SC)], fill=BORDER, width=SC)
-    spaced(d, (cx, 150 * SC), "B.E. COMPUTER SCIENCE  ·  RV COLLEGE OF ENGINEERING, BANGALORE",
-           font(MENLO, 11, 0), DIM, 1.6, "m")
+    spaced(d, (cx, (GAP + 16) * SC), "KANAV BANSAL", font(AVENIR, 32, 0), WHITE, 6, "m")
+    spaced(d, (cx, (GAP + 64) * SC), "BACKEND ENGINEER  /  GENERATIVE AI", font(MENLO, 11, 1), ACCENT, 2.6, "m")
+    d.line([(cx - 24 * SC, (GAP + 88) * SC), (cx + 24 * SC, (GAP + 88) * SC)], fill=BORDER, width=SC)
+    spaced(d, (cx, (GAP + 98) * SC), "B.E. COMPUTER SCIENCE  ·  RV COLLEGE OF ENGINEERING, BANGALORE",
+           font(MENLO, 8, 0), DIM, 1.1, "m")
     im.save(HERE / "banner.png", optimize=True)
 
 
