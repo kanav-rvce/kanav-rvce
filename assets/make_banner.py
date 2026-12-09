@@ -32,18 +32,19 @@ def spaced(d, xy, text, f, fill, tracking, anchor="l"):
 
 
 def banner():
-    W, H, GAP = 520, 124, 26  # GAP = transparent space above, separates it from the terminal window
-    im = Image.new("RGBA", (W * SC, (H + GAP) * SC), (0, 0, 0, 0))
+    W, H, GAP, PAD = 430, 98, 30, 4  # GAP: clear space above (keeps it off the terminal border); PAD: room so no edge is clipped
+    im = Image.new("RGBA", (W * SC, (H + GAP + PAD) * SC), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([SC, (GAP + 1) * SC, (W - 2) * SC, (GAP + H - 2) * SC], 12 * SC, fill=BG + (255,),
-                        outline=BORDER + (255,), width=SC)  # closed on all four sides
+    top, bot = GAP * SC, (GAP + H) * SC
+    d.rounded_rectangle([PAD * SC, top, (W - PAD) * SC, bot], 10 * SC, fill=BG + (255,),
+                        outline=(70, 77, 92, 255), width=2 * SC)  # visible border on all four sides
     cx = W * SC / 2
-    spaced(d, (cx, (GAP + 16) * SC), "KANAV BANSAL", font(AVENIR, 32, 0), WHITE, 6, "m")
-    spaced(d, (cx, (GAP + 64) * SC), "BACKEND ENGINEER  /  GENERATIVE AI", font(MENLO, 11, 1), ACCENT, 2.6, "m")
-    d.line([(cx - 24 * SC, (GAP + 88) * SC), (cx + 24 * SC, (GAP + 88) * SC)], fill=BORDER, width=SC)
-    spaced(d, (cx, (GAP + 98) * SC), "B.E. COMPUTER SCIENCE  ·  RV COLLEGE OF ENGINEERING, BANGALORE",
-           font(MENLO, 8, 0), DIM, 1.1, "m")
-    im.save(HERE / "banner.png", optimize=True)
+    spaced(d, (cx, top + 13 * SC), "KANAV BANSAL", font(AVENIR, 25, 0), WHITE, 5, "m")
+    spaced(d, (cx, top + 50 * SC), "BACKEND ENGINEER  /  GENERATIVE AI", font(MENLO, 9, 1), ACCENT, 2.2, "m")
+    d.line([(cx - 18 * SC, top + 69 * SC), (cx + 18 * SC, top + 69 * SC)], fill=BORDER, width=SC)
+    spaced(d, (cx, top + 77 * SC), "B.E. COMPUTER SCIENCE  ·  RV COLLEGE OF ENGINEERING, BANGALORE",
+           font(MENLO, 7, 0), DIM, 0.9, "m")
+    im.save(HERE / "name-card.png", optimize=True)
 
 
 def badge(name, label, value, color, icon):
