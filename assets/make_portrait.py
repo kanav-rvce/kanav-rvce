@@ -13,8 +13,8 @@ OUT = Path(__file__).with_name("portrait.gif")
 SRC = Path(__file__).with_name("source") / "me_cutout.png"
 
 # ---- layout -----------------------------------------------------------------
-W, H = 760, 840
-COLS, ROWS = 100, 56
+W, H = 760, 740
+COLS, ROWS = 94, 48
 FONT_SIZE = 11
 TITLE_H = 34
 PROMPT_H = 24
