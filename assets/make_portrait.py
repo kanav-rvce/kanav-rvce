@@ -11,11 +11,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 OUT = Path(__file__).with_name("portrait.gif")
 
 # ---- layout -----------------------------------------------------------------
-W, H = 760, 760
-COLS, ROWS = 84, 50
-FONT_SIZE = 10
+W, H = 760, 840
+COLS, ROWS = 100, 56
+FONT_SIZE = 11
 TITLE_H = 34
-PROMPT_H = 40
+PROMPT_H = 24
 BG, WIN_BG, BORDER = (6, 8, 12), (13, 16, 23), (38, 43, 54)
 FG, DIM, ACCENT = (205, 212, 224), (120, 128, 142), (110, 231, 183)
 RAMP = " .'`^:;-~=+*cs#%@"
@@ -30,6 +30,7 @@ def load_font(size):
 
 
 FONT, FONT_S = load_font(FONT_SIZE), load_font(11)
+FONT_B = ImageFont.truetype('/System/Library/Fonts/Menlo.ttc', 11, index=1)
 CW = FONT.getlength("M")
 CH = FONT_SIZE + 1.5
 
@@ -129,13 +130,15 @@ def frame(typed=None, lines=0, cursor=True, hot=True, whoami=0, scan=True):
         p = "kanav@github:~$ "
         d.text((34, by), p, font=FONT_S, fill=ACCENT)
         cmd = "whoami"[: max(0, whoami)]
-        d.text((34 + FONT_S.getlength(p), by), cmd, font=FONT_S, fill=FG)
-        if whoami >= 6 + 1:
-            d.text((34, by + 18), "Kanav Bansal", font=FONT_S, fill=(255, 255, 255))
+        x = 34 + FONT_S.getlength(p)
+        d.text((x, by), cmd, font=FONT_S, fill=FG)
+        x += FONT_S.getlength(cmd)
+        if whoami >= 7:
+            x += FONT_S.getlength("  ")
+            d.text((x, by), "Kanav Bansal", font=FONT_B, fill=(255, 255, 255))
+            x += FONT_B.getlength("Kanav Bansal")
         if cursor:
-            tx = 34 + FONT_S.getlength(p + cmd) if whoami < 7 else 34 + FONT_S.getlength("Kanav Bansal")
-            ty = by if whoami < 7 else by + 18
-            d.rectangle([tx + 2, ty, tx + 9, ty + 13], fill=FG)
+            d.rectangle([x + 3, by, x + 10, by + 13], fill=FG)
     return im
 
 
